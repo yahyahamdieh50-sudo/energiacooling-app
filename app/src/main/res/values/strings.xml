@@ -1,0 +1,84 @@
+<resources>
+    <string name="app_name">Energia Cooling</string>
+
+    <!-- Bottom Navigation & App Shell -->
+    <string name="nav_home">Home</string>
+    <string name="nav_parts">Parts</string>
+    <string name="nav_ai_finder">AI Finder</string>
+    <string name="nav_requests">Requests</string>
+    <string name="nav_account">Account</string>
+    <string name="nav_owner_portal">Owner Portal</string>
+
+    <!-- Common Actions -->
+    <string name="action_search_parts_hint">Search part number, model, or description</string>
+    <string name="action_add_to_cart">Add to Cart</string>
+    <string name="action_request_quotation">Request Quotation</string>
+    <string name="action_whatsapp_enquiry">WhatsApp Enquiry</string>
+    <string name="action_share_part">Share Part</string>
+    <string name="action_checkout_shopify">Checkout via Shopify</string>
+    <string name="action_apply_discount">Apply</string>
+    <string name="action_upload_photo">Upload Photo</string>
+    <string name="action_capture_photo">Take Photo</string>
+    <string name="action_voice_input">Voice Input</string>
+    <string name="action_retry">Retry</string>
+    <string name="action_close">Close</string>
+
+    <!-- Equipment Categories -->
+    <string name="category_air_cooled_chillers">Air-Cooled Chillers</string>
+    <string name="category_water_cooled_chillers">Water-Cooled Chillers</string>
+    <string name="category_vrv_vrf">VRV &amp; VRF Systems</string>
+    <string name="category_dx_split">DX &amp; Split Units</string>
+    <string name="category_refrigeration">Refrigeration Systems</string>
+    <string name="category_ahu_fahu_fcu">AHU, FAHU &amp; FCU</string>
+    <string name="category_packaged_rooftop">Packaged &amp; Rooftop Units</string>
+    <string name="category_pumps">Pumps</string>
+    <string name="category_controls_bms">Controls &amp; BMS</string>
+
+    <!-- Catalogue & Test Data Banner -->
+    <string name="catalogue_test_data_badge">TEST DATA — Connect Shopify Storefront Token for Live Catalogue</string>
+    <string name="catalogue_price_request_quotation">Request Quotation</string>
+    <string name="catalogue_leading_zeros_preserved">Leading zeros preserved (e.g. 032F1206)</string>
+    <string name="catalogue_no_results">No matching HVAC parts found. Try AI Parts Finder or request a quotation.</string>
+
+    <!-- AI Parts Finder & Fault-to-Part Assistant -->
+    <string name="ai_finder_title">AI Parts Finder</string>
+    <string name="ai_finder_subtitle">Search by OEM part number, model, error code, or upload a nameplate / part label photo.</string>
+    <string name="ai_match_verified">Verified match</string>
+    <string name="ai_match_possible">Possible match — model confirmation required</string>
+    <string name="ai_match_additional_info">Additional information required</string>
+    <string name="ai_unconfirmed_message">We can assist you with identifying and sourcing this part. Please upload the equipment nameplate and the existing part label.</string>
+    <string name="fault_assistant_title">Fault-to-Part Assistant</string>
+    <string name="fault_assistant_caution">Possible fault-related component only — confirm exact OEM part number and equipment nameplate before ordering.</string>
+    <string name="fault_assistant_technical_details">Technical Details</string>
+
+    <!-- Quotation Workflow & 9-Stage Statuses -->
+    <string name="requests_title">Requests &amp; Orders</string>
+    <string name="status_submitted">Submitted</string>
+    <string name="status_under_review">Under review</string>
+    <string name="status_part_id_required">Part identification required</string>
+    <string name="status_sourcing">Sourcing</string>
+    <string name="status_quotation_prepared">Quotation prepared</string>
+    <string name="status_awaiting_approval">Awaiting customer approval</string>
+    <string name="status_ordered">Ordered</string>
+    <string name="status_shipped">Shipped</string>
+    <string name="status_completed">Completed</string>
+
+    <!-- Account, Auth, Language & Privacy -->
+    <string name="account_sign_in_google">Sign in with Google</string>
+    <string name="account_sign_out">Sign Out</string>
+    <string name="account_language_label">App Language</string>
+    <string name="account_language_english">English</string>
+    <string name="account_language_arabic">العربية (RTL)</string>
+    <string name="account_notifications_title">Notifications &amp; Alerts</string>
+    <string name="account_marketing_opt_in">Marketing &amp; Promotions (Opt-in)</string>
+    <string name="account_delete_data">Delete Account &amp; Data</string>
+
+    <!-- Owner Dashboard (Role-Gated) -->
+    <string name="owner_dashboard_title">Owner Operations Portal</string>
+    <string name="owner_access_denied">Restricted to verified Energia Cooling owner accounts.</string>
+    <string name="owner_tab_analytics">Analytics</string>
+    <string name="owner_tab_enquiries">Enquiries</string>
+    <string name="owner_tab_ai_matches">AI Matches</string>
+    <string name="owner_tab_workflows">Workflows</string>
+    <string name="owner_tab_audit">Audit Log</string>
+</resources>

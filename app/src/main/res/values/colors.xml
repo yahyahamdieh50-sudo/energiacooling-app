@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="energia_splash_bg">#F6F9FC</color>
+    <color name="energia_navy">#171E36</color>
+    <color name="energia_terracotta">#B85A3A</color>
+    <color name="energia_cooling_blue">#3D7B99</color>
+</resources>

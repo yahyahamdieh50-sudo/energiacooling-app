@@ -1,0 +1,84 @@
+<resources>
+    <string name="app_name">إنرجيا كولينج</string>
+
+    <!-- التنقل السفلي وهيكل التطبيق -->
+    <string name="nav_home">الرئيسية</string>
+    <string name="nav_parts">قطع الغيار</string>
+    <string name="nav_ai_finder">الباحث الذكي</string>
+    <string name="nav_requests">الطلبات</string>
+    <string name="nav_account">الحساب</string>
+    <string name="nav_owner_portal">بوابة المالك</string>
+
+    <!-- الإجراءات العامة -->
+    <string name="action_search_parts_hint">ابحث برقم القطعة أو الموديل أو الوصف</string>
+    <string name="action_add_to_cart">أضف إلى السلة</string>
+    <string name="action_request_quotation">اطلب عرض سعر</string>
+    <string name="action_whatsapp_enquiry">استفسار عبر واتساب</string>
+    <string name="action_share_part">مشاركة القطعة</string>
+    <string name="action_checkout_shopify">إتمام الطلب عبر Shopify</string>
+    <string name="action_apply_discount">تطبيق</string>
+    <string name="action_upload_photo">رفع صورة</string>
+    <string name="action_capture_photo">التقاط صورة</string>
+    <string name="action_voice_input">إدخال صوتي</string>
+    <string name="action_retry">إعادة المحاولة</string>
+    <string name="action_close">إغلاق</string>
+
+    <!-- فئات المعدات -->
+    <string name="category_air_cooled_chillers">تشيلرات مبردة بالهواء</string>
+    <string name="category_water_cooled_chillers">تشيلرات مبردة بالماء</string>
+    <string name="category_vrv_vrf">أنظمة VRV و VRF</string>
+    <string name="category_dx_split">وحدات DX والسبليت</string>
+    <string name="category_refrigeration">أنظمة التبريد الصناعي</string>
+    <string name="category_ahu_fahu_fcu">وحدات AHU و FAHU و FCU</string>
+    <string name="category_packaged_rooftop">الوحدات المدمجة والسطحية</string>
+    <string name="category_pumps">المضخات</string>
+    <string name="category_controls_bms">أنظمة التحكم و BMS</string>
+
+    <!-- الكتالوج وبيانات الاختبار -->
+    <string name="catalogue_test_data_badge">بيانات تجريبية — اربط رمز Shopify Storefront لعرض الكتالوج المباشر</string>
+    <string name="catalogue_price_request_quotation">اطلب عرض سعر</string>
+    <string name="catalogue_leading_zeros_preserved">يتم الحفاظ على الأصفار البادئة (مثل 032F1206)</string>
+    <string name="catalogue_no_results">لم يتم العثور على قطع غيار مطابقة. جرّب الباحث الذكي أو اطلب عرض سعر.</string>
+
+    <!-- الباحث الذكي ومساعد الأعطال -->
+    <string name="ai_finder_title">الباحث الذكي لقطع الغيار</string>
+    <string name="ai_finder_subtitle">ابحث برقم القطعة الأصلي أو الموديل أو رمز العطل أو ارفع صورة لوحة البيانات.</string>
+    <string name="ai_match_verified">مطابقة مؤكدة</string>
+    <string name="ai_match_possible">مطابقة محتملة — يلزم تأكيد الموديل</string>
+    <string name="ai_match_additional_info">مطلوب معلومات إضافية</string>
+    <string name="ai_unconfirmed_message">يمكننا مساعدتك في تحديد هذه القطعة وتوفيرها. يرجى رفع صورة لوحة بيانات المعدة وملصق القطعة الحالية.</string>
+    <string name="fault_assistant_title">مساعد الأعطال لقطع الغيار</string>
+    <string name="fault_assistant_caution">مكوّن محتمل مرتبط بالعطل فقط — يجب تأكيد رقم القطعة الأصلي ولوحة بيانات المعدة قبل الطلب.</string>
+    <string name="fault_assistant_technical_details">التفاصيل الفنية</string>
+
+    <!-- مسار عروض الأسعار والمراحل التسع -->
+    <string name="requests_title">الطلبات وعروض الأسعار</string>
+    <string name="status_submitted">تم التقديم</string>
+    <string name="status_under_review">قيد المراجعة</string>
+    <string name="status_part_id_required">يتطلب تحديد القطعة</string>
+    <string name="status_sourcing">جاري التوفير</string>
+    <string name="status_quotation_prepared">تم إعداد عرض السعر</string>
+    <string name="status_awaiting_approval">بانتظار موافقة العميل</string>
+    <string name="status_ordered">تم الطلب</string>
+    <string name="status_shipped">تم الشحن</string>
+    <string name="status_completed">مكتمل</string>
+
+    <!-- الحساب وتسجيل الدخول واللغة والخصوصية -->
+    <string name="account_sign_in_google">تسجيل الدخول عبر Google</string>
+    <string name="account_sign_out">تسجيل الخروج</string>
+    <string name="account_language_label">لغة التطبيق</string>
+    <string name="account_language_english">English</string>
+    <string name="account_language_arabic">العربية (RTL)</string>
+    <string name="account_notifications_title">الإشعارات والتنبيهات</string>
+    <string name="account_marketing_opt_in">العروض التسويقية (اختياري)</string>
+    <string name="account_delete_data">حذف الحساب والبيانات</string>
+
+    <!-- لوحة تحكم المالك -->
+    <string name="owner_dashboard_title">بوابة عمليات المالك</string>
+    <string name="owner_access_denied">مخصص لحسابات مالك إنرجيا كولينج المعتمدة فقط.</string>
+    <string name="owner_tab_analytics">التحليلات</string>
+    <string name="owner_tab_enquiries">الاستفسارات</string>
+    <string name="owner_tab_ai_matches">مطابقات الذكاء</string>
+    <string name="owner_tab_workflows">سير العمل</string>
+    <string name="owner_tab_audit">سجل التدقيق</string>
+</resources>

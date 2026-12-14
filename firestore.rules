@@ -1,0 +1,370 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // Verified role-based owner/admin gate:
+    // Checks trusted /admins/{uid} doc OR verified owner email (requires email_verified == true to prevent spoofing).
+    function isAdmin() {
+      return isSignedIn() && (
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) ||
+        (
+          'email_verified' in request.auth.token &&
+          request.auth.token.email_verified == true &&
+          'email' in request.auth.token &&
+          (
+            request.auth.token.email == 'yahyahamdieh50@gmail.com' ||
+            request.auth.token.email == 'taher@energiacooling.com'
+          )
+        )
+      );
+    }
+
+    function isValidStringList(val, maxItems) {
+      return val is list && val.size() <= maxItems && (val.size() == 0 || val[0] is string);
+    }
+
+    function isValidQuotationStatus(status) {
+      return status in [
+        'SUBMITTED',
+        'UNDER_REVIEW',
+        'PART_IDENTIFICATION_REQUIRED',
+        'SOURCING',
+        'QUOTATION_PREPARED',
+        'AWAITING_CUSTOMER_APPROVAL',
+        'ORDERED',
+        'SHIPPED',
+        'COMPLETED'
+      ];
+    }
+
+    function isValidAiMatchStatus(matchStatus) {
+      return matchStatus in [
+        'VERIFIED_MATCH',
+        'POSSIBLE_MATCH',
+        'ADDITIONAL_INFO_REQUIRED',
+        'MANUAL_REQUEST'
+      ];
+    }
+
+    function isValidNotificationType(t) {
+      return t in [
+        'QUOTATION_UPDATE',
+        'ORDER_CONFIRMATION',
+        'PAYMENT_STATUS',
+        'SHIPPING_UPDATE',
+        'ENERGIA_REPLY',
+        'PART_FOUND',
+        'PROMOTION'
+      ];
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.fullName is string && data.fullName.size() <= 120 &&
+             data.email is string && data.email.size() <= 160 &&
+             (!('phone' in data) || (data.phone is string && data.phone.size() <= 40)) &&
+             (!('company' in data) || (data.company is string && data.company.size() <= 120)) &&
+             (!('deliveryLocation' in data) || (data.deliveryLocation is string && data.deliveryLocation.size() <= 200)) &&
+             data.language in ['en', 'ar'] &&
+             data.notifyQuotations is bool &&
+             data.notifyOrders is bool &&
+             data.notifyShipping is bool &&
+             data.notifyReplies is bool &&
+             data.notifyPromotions is bool &&
+             (!('favouritePartIds' in data) || isValidStringList(data.favouritePartIds, 50)) &&
+             (!('recentSearches' in data) || isValidStringList(data.recentSearches, 20)) &&
+             (!('recentPartIds' in data) || isValidStringList(data.recentPartIds, 20)) &&
+             (!('documentNotes' in data) || isValidStringList(data.documentNotes, 20)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidQuotationRequest(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.referenceNumber is string && data.referenceNumber.size() >= 5 && data.referenceNumber.size() <= 32 &&
+             data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 120 &&
+             data.phoneNumber is string && data.phoneNumber.size() <= 40 &&
+             data.email is string && data.email.size() <= 160 &&
+             (!('company' in data) || (data.company is string && data.company.size() <= 120)) &&
+             (!('deliveryLocation' in data) || (data.deliveryLocation is string && data.deliveryLocation.size() <= 200)) &&
+             data.equipmentType is string && data.equipmentType.size() >= 1 && data.equipmentType.size() <= 80 &&
+             (!('manufacturer' in data) || (data.manufacturer is string && data.manufacturer.size() <= 80)) &&
+             (!('modelNumber' in data) || (data.modelNumber is string && data.modelNumber.size() <= 80)) &&
+             (!('serialNumber' in data) || (data.serialNumber is string && data.serialNumber.size() <= 80)) &&
+             (!('partNumber' in data) || (data.partNumber is string && data.partNumber.size() <= 80)) &&
+             (!('partName' in data) || (data.partName is string && data.partName.size() <= 160)) &&
+             data.quantity is int && data.quantity >= 1 && data.quantity <= 10000 &&
+             (!('errorCode' in data) || (data.errorCode is string && data.errorCode.size() <= 40)) &&
+             (!('customerNotes' in data) || (data.customerNotes is string && data.customerNotes.size() <= 1000)) &&
+             (!('attachmentLabels' in data) || isValidStringList(data.attachmentLabels, 10)) &&
+             isValidAiMatchStatus(data.aiMatchStatus) &&
+             (!('aiExtractedSummary' in data) || (data.aiExtractedSummary is string && data.aiExtractedSummary.size() <= 1000)) &&
+             data.aiMatchApproved is bool &&
+             isValidQuotationStatus(data.status) &&
+             (!('quotedPriceAed' in data) || (data.quotedPriceAed is number && data.quotedPriceAed >= 0 && data.quotedPriceAed <= 10000000)) &&
+             (!('quoteDraftNotes' in data) || (data.quoteDraftNotes is string && data.quoteDraftNotes.size() <= 1000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidNotification(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             isValidNotificationType(data.type) &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 140 &&
+             data.body is string && data.body.size() >= 1 && data.body.size() <= 500 &&
+             (!('referenceId' in data) || (data.referenceId is string && data.referenceId.size() <= 64)) &&
+             data.read is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidOwnerWorkflow(data) {
+      return data.kind in ['FAILED_WORKFLOW', 'MISSING_PRODUCT_INFO', 'NOTIFICATION_APPROVAL'] &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 160 &&
+             data.detail is string && data.detail.size() >= 1 && data.detail.size() <= 1000 &&
+             (!('relatedPartNumber' in data) || (data.relatedPartNumber is string && data.relatedPartNumber.size() <= 80)) &&
+             data.workflowState in ['OPEN', 'APPROVED', 'RESOLVED', 'DISMISSED'] &&
+             data.createdByUid is string && data.createdByUid.size() >= 1 && data.createdByUid.size() <= 128 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidAuditLog(data) {
+      return data.actorUid is string && data.actorUid.size() >= 1 && data.actorUid.size() <= 128 &&
+             data.actorEmail is string && data.actorEmail.size() >= 3 && data.actorEmail.size() <= 160 &&
+             data.action is string && data.action.size() >= 2 && data.action.size() <= 80 &&
+             data.targetCollection is string && data.targetCollection.size() >= 2 && data.targetCollection.size() <= 80 &&
+             data.targetId is string && data.targetId.size() >= 1 && data.targetId.size() <= 128 &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 500 &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    // --- /admins/{userId} ---
+    match /admins/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if false; // Managed via trusted backend/console only
+    }
+
+    // --- /users/{userId} ---
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isOwner(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'fullName', 'email', 'language',
+                         'notifyQuotations', 'notifyOrders', 'notifyShipping',
+                         'notifyReplies', 'notifyPromotions', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'fullName', 'email', 'phone', 'company',
+                         'deliveryLocation', 'language', 'notifyQuotations',
+                         'notifyOrders', 'notifyShipping', 'notifyReplies',
+                         'notifyPromotions', 'favouritePartIds', 'recentSearches',
+                         'recentPartIds', 'documentNotes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().keys().hasOnly([
+                         'userId', 'fullName', 'email', 'phone', 'company',
+                         'deliveryLocation', 'language', 'notifyQuotations',
+                         'notifyOrders', 'notifyShipping', 'notifyReplies',
+                         'notifyPromotions', 'favouritePartIds', 'recentSearches',
+                         'recentPartIds', 'documentNotes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       (
+                         isAdmin() ||
+                         (
+                           isOwner(userId) &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'fullName', 'email', 'phone', 'company', 'deliveryLocation',
+                             'language', 'notifyQuotations', 'notifyOrders', 'notifyShipping',
+                             'notifyReplies', 'notifyPromotions', 'favouritePartIds',
+                             'recentSearches', 'recentPartIds', 'documentNotes', 'updatedAt'
+                           ])
+                         )
+                       );
+
+      allow delete: if isSignedIn() && isValidId(userId) && (isOwner(userId) || isAdmin());
+    }
+
+    // --- /quotationRequests/{requestId} ---
+    match /quotationRequests/{requestId} {
+      allow get: if isSignedIn() && isValidId(requestId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(requestId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().status == 'SUBMITTED' &&
+                       incoming().aiMatchApproved == false &&
+                       incoming().keys().hasAll([
+                         'userId', 'referenceNumber', 'customerName', 'phoneNumber',
+                         'email', 'equipmentType', 'quantity', 'aiMatchStatus',
+                         'aiMatchApproved', 'status', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'referenceNumber', 'customerName', 'phoneNumber',
+                         'email', 'company', 'deliveryLocation', 'equipmentType',
+                         'manufacturer', 'modelNumber', 'serialNumber', 'partNumber',
+                         'partName', 'quantity', 'errorCode', 'customerNotes',
+                         'attachmentLabels', 'aiMatchStatus', 'aiExtractedSummary',
+                         'aiMatchApproved', 'status', 'quotedPriceAed',
+                         'quoteDraftNotes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidQuotationRequest(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(requestId) &&
+                       isValidQuotationRequest(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().referenceNumber == existing().referenceNumber &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().keys().hasOnly([
+                         'userId', 'referenceNumber', 'customerName', 'phoneNumber',
+                         'email', 'company', 'deliveryLocation', 'equipmentType',
+                         'manufacturer', 'modelNumber', 'serialNumber', 'partNumber',
+                         'partName', 'quantity', 'errorCode', 'customerNotes',
+                         'attachmentLabels', 'aiMatchStatus', 'aiExtractedSummary',
+                         'aiMatchApproved', 'status', 'quotedPriceAed',
+                         'quoteDraftNotes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       (
+                         // Owner/Admin full workflow control (status transitions, AI match approval, quote draft)
+                         isAdmin() ||
+                         // Customer can append notes/attachments or approve an awaiting quotation while non-terminal
+                         (
+                           existing().userId == request.auth.uid &&
+                           existing().status != 'COMPLETED' &&
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'customerNotes', 'attachmentLabels', 'status', 'updatedAt'
+                           ]) &&
+                           (
+                             incoming().status == existing().status ||
+                             (existing().status == 'AWAITING_CUSTOMER_APPROVAL' && incoming().status == 'ORDERED')
+                           )
+                         )
+                       );
+
+      allow delete: if isSignedIn() && isValidId(requestId) && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    // --- /notifications/{notificationId} ---
+    match /notifications/{notificationId} {
+      allow get: if isSignedIn() && isValidId(notificationId) && (existing().userId == request.auth.uid || isAdmin());
+      allow list: if isSignedIn() && (resource.data.userId == request.auth.uid || isAdmin());
+
+      allow create: if isSignedIn() &&
+                       isValidId(notificationId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'type', 'title', 'body', 'read', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'type', 'title', 'body', 'referenceId', 'read', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidNotification(incoming()) &&
+                       (incoming().userId == request.auth.uid || isAdmin());
+
+      allow update: if isSignedIn() &&
+                       isValidId(notificationId) &&
+                       isValidNotification(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         isAdmin() ||
+                         (
+                           existing().userId == request.auth.uid &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['read', 'updatedAt'])
+                         )
+                       );
+
+      allow delete: if isSignedIn() && isValidId(notificationId) && (existing().userId == request.auth.uid || isAdmin());
+    }
+
+    // --- /ownerWorkflows/{workflowId} (Owner Only) ---
+    match /ownerWorkflows/{workflowId} {
+      allow get: if isAdmin() && isValidId(workflowId);
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+                       isValidId(workflowId) &&
+                       incoming().createdByUid == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'kind', 'title', 'detail', 'workflowState', 'createdByUid', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'kind', 'title', 'detail', 'relatedPartNumber', 'workflowState',
+                         'createdByUid', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidOwnerWorkflow(incoming());
+
+      allow update: if isAdmin() &&
+                       isValidId(workflowId) &&
+                       isValidOwnerWorkflow(incoming()) &&
+                       incoming().createdByUid == existing().createdByUid &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'title', 'detail', 'relatedPartNumber', 'workflowState', 'updatedAt'
+                       ]);
+
+      allow delete: if isAdmin() && isValidId(workflowId);
+    }
+
+    // --- /adminAuditLogs/{logId} (Owner Only, Append-Only Immutable) ---
+    match /adminAuditLogs/{logId} {
+      allow get: if isAdmin() && isValidId(logId);
+      allow list: if isAdmin();
+
+      allow create: if isAdmin() &&
+                       isValidId(logId) &&
+                       incoming().actorUid == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'actorUid', 'actorEmail', 'action', 'targetCollection',
+                         'targetId', 'summary', 'createdAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'actorUid', 'actorEmail', 'action', 'targetCollection',
+                         'targetId', 'summary', 'createdAt'
+                       ]) &&
+                       isValidAuditLog(incoming());
+
+      allow update, delete: if false;
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Energia Cooling",
+  "description": "HVAC spare-parts search, AI nameplate & parts finder, interactive fault-to-part assistant, Shopify checkout, quotation tracking, Arabic RTL support, and role-gated Owner Dashboard for Energia Cooling.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

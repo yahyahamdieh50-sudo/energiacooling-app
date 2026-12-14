@@ -1,0 +1,206 @@
+{
+  "entities": {
+    "AdminRole": {
+      "title": "AdminRole",
+      "description": "Trusted owner/admin allowlist entry keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the authorized owner." },
+        "email": { "type": "string", "description": "Verified owner email address." },
+        "role": { "type": "string", "enum": ["OWNER", "OPERATIONS_ADMIN"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp set via FieldValue.serverTimestamp()." }
+      },
+      "required": ["userId", "email", "role", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Energia Cooling customer profile, company details, language preference, notification settings, and saved favourites.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Owner Firebase Auth UID." },
+        "fullName": { "type": "string", "description": "Customer full name." },
+        "email": { "type": "string", "description": "Customer email address." },
+        "phone": { "type": "string", "description": "UAE/international phone or WhatsApp number." },
+        "company": { "type": "string", "description": "Company or MEP contractor name." },
+        "deliveryLocation": { "type": "string", "description": "Preferred UAE delivery address or emirate." },
+        "language": { "type": "string", "enum": ["en", "ar"] },
+        "notifyQuotations": { "type": "boolean" },
+        "notifyOrders": { "type": "boolean" },
+        "notifyShipping": { "type": "boolean" },
+        "notifyReplies": { "type": "boolean" },
+        "notifyPromotions": { "type": "boolean" },
+        "favouritePartIds": { "type": "array", "description": "Saved Shopify/catalogue part IDs (max 50)." },
+        "recentSearches": { "type": "array", "description": "Recent part-number or model queries (max 20)." },
+        "recentPartIds": { "type": "array", "description": "Recently viewed part IDs (max 20)." },
+        "documentNotes": { "type": "array", "description": "Uploaded supporting document summaries (max 20)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "fullName",
+        "email",
+        "language",
+        "notifyQuotations",
+        "notifyOrders",
+        "notifyShipping",
+        "notifyReplies",
+        "notifyPromotions",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "QuotationRequest": {
+      "title": "QuotationRequest",
+      "description": "Customer HVAC spare-part quotation enquiry with 9-stage workflow, AI match verification, and owner quote drafting.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "referenceNumber": { "type": "string", "description": "Unique reference e.g. EC-2026-4821." },
+        "customerName": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "email": { "type": "string" },
+        "company": { "type": "string" },
+        "deliveryLocation": { "type": "string" },
+        "equipmentType": { "type": "string" },
+        "manufacturer": { "type": "string" },
+        "modelNumber": { "type": "string" },
+        "serialNumber": { "type": "string" },
+        "partNumber": { "type": "string", "description": "Exact OEM part number preserving leading zeros." },
+        "partName": { "type": "string" },
+        "quantity": { "type": "integer" },
+        "errorCode": { "type": "string" },
+        "customerNotes": { "type": "string" },
+        "attachmentLabels": { "type": "array", "description": "Uploaded photo/nameplate metadata labels (max 10)." },
+        "aiMatchStatus": {
+          "type": "string",
+          "enum": ["VERIFIED_MATCH", "POSSIBLE_MATCH", "ADDITIONAL_INFO_REQUIRED", "MANUAL_REQUEST"]
+        },
+        "aiExtractedSummary": { "type": "string" },
+        "aiMatchApproved": { "type": "boolean" },
+        "status": {
+          "type": "string",
+          "enum": [
+            "SUBMITTED",
+            "UNDER_REVIEW",
+            "PART_IDENTIFICATION_REQUIRED",
+            "SOURCING",
+            "QUOTATION_PREPARED",
+            "AWAITING_CUSTOMER_APPROVAL",
+            "ORDERED",
+            "SHIPPED",
+            "COMPLETED"
+          ]
+        },
+        "quotedPriceAed": { "type": "number" },
+        "quoteDraftNotes": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Client writes FieldValue.serverTimestamp()." }
+      },
+      "required": [
+        "userId",
+        "referenceNumber",
+        "customerName",
+        "phoneNumber",
+        "email",
+        "equipmentType",
+        "quantity",
+        "aiMatchStatus",
+        "aiMatchApproved",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomerNotification": {
+      "title": "CustomerNotification",
+      "description": "Status updates, Energia Cooling replies, part-found alerts, and approved marketing notifications.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": [
+            "QUOTATION_UPDATE",
+            "ORDER_CONFIRMATION",
+            "PAYMENT_STATUS",
+            "SHIPPING_UPDATE",
+            "ENERGIA_REPLY",
+            "PART_FOUND",
+            "PROMOTION"
+          ]
+        },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "referenceId": { "type": "string" },
+        "read": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "title", "body", "read", "createdAt", "updatedAt"]
+    },
+    "OwnerWorkflowItem": {
+      "title": "OwnerWorkflowItem",
+      "description": "Private owner-only operational alerts: failed workflows, missing product specs, and pending notification/promotion approvals.",
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": ["FAILED_WORKFLOW", "MISSING_PRODUCT_INFO", "NOTIFICATION_APPROVAL"]
+        },
+        "title": { "type": "string" },
+        "detail": { "type": "string" },
+        "relatedPartNumber": { "type": "string" },
+        "workflowState": {
+          "type": "string",
+          "enum": ["OPEN", "APPROVED", "RESOLVED", "DISMISSED"]
+        },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["kind", "title", "detail", "workflowState", "createdByUid", "createdAt", "updatedAt"]
+    },
+    "AdminAuditLog": {
+      "title": "AdminAuditLog",
+      "description": "Append-only immutable audit log for all owner dashboard decisions and approvals.",
+      "type": "object",
+      "properties": {
+        "actorUid": { "type": "string" },
+        "actorEmail": { "type": "string" },
+        "action": { "type": "string" },
+        "targetCollection": { "type": "string" },
+        "targetId": { "type": "string" },
+        "summary": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["actorUid", "actorEmail", "action", "targetCollection", "targetId", "summary", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminRole" },
+      "description": "Verified owner/admin role registry."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user customer profile, company info, notification toggles, and saved favourites."
+    },
+    "/quotationRequests/{requestId}": {
+      "schema": { "$ref": "#/entities/QuotationRequest" },
+      "description": "Customer quotation requests accessible to the requesting user and verified Energia Cooling owners."
+    },
+    "/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/CustomerNotification" },
+      "description": "Customer status updates and approved notifications."
+    },
+    "/ownerWorkflows/{workflowId}": {
+      "schema": { "$ref": "#/entities/OwnerWorkflowItem" },
+      "description": "Owner-only operational queue for failed workflows, missing product data, and campaign approvals."
+    },
+    "/adminAuditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminAuditLog" },
+      "description": "Immutable owner action audit trail."
+    }
+  }
+}
